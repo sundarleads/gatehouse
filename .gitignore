@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Databricks
+.databricks/
+
+# Local settings
+.env
+*.local
+
+# Model files stay in the Unity Catalog volume, never in Git
+*.safetensors
+*.bin
+
+# Editor and operating system
+.vscode/
+.DS_Store
+
+# Demo videos and screen recordings
+*.mov
+*.mp4

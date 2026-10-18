@@ -1,0 +1,64 @@
+bundle:
+  name: gatehouse
+  engine: direct
+
+include:
+  - resources/*.yml
+
+# Only the notebooks, the model code, the SQL and the environment file go to the workspace.
+sync:
+  exclude:
+    - docs/**
+    - scripts/**
+
+variables:
+  catalog:
+    description: Catalog of Gatehouse. The setup job creates it.
+    default: gatehouse
+  schema:
+    description: Schema for the model files and the registered model.
+    default: guardrails
+  volume:
+    description: Volume for the downloaded model files.
+    default: models
+  gemma_revision:
+    description: Commit hash of google/embeddinggemma-300m. Change it only after a test of the new version.
+    default: 57c266a740f537b4dc058e1b0cda161fd15afa75
+  lionguard_revision:
+    description: Commit hash of govtech/lionguard-2-lite. Change it only after a test of the new version.
+    default: d56c17a08a937f2591a906fb5c8ec699a844c422
+  model_name:
+    description: Name of the registered model in the schema. The full name is catalog.schema.model_name.
+    default: guard_model
+  endpoint_name:
+    description: Name of the Model Serving endpoint for the guard model.
+    default: gatehouse-guard
+  workload_size:
+    description: Endpoint size. Small serves up to 4 requests at the same time.
+    default: Small
+  scale_to_zero:
+    description: Set "true" to stop the endpoint when it is idle. Set "false" for production agents, because a cold start can take some minutes.
+    default: "true"
+  usage_policy_id:
+    description: ID of the serverless usage policy for Gatehouse (tag project=gatehouse). The job and the endpoint use it, so all Gatehouse cost has the same tags.
+    default: c56ea023-e2d0-4546-9102-18a0e1768dbf
+  base_environment:
+    description: >
+      Base of the job environment. Use the ID of the workspace base environment
+      (for example workspace-base-environments/gatehouse), or the workspace path of
+      environments/gatehouse_env.yml. The path needs no admin.
+    default: workspace-base-environments/gatehouse
+  secret_scope:
+    description: Secret scope that holds the Hugging Face token. scripts/create_hf_secret.py creates it.
+    default: huggingface
+  secret_key:
+    description: Key of the Hugging Face token in the secret scope.
+    default: hf_token
+
+# One target only. Gatehouse deploys straight to its shared folder.
+# The bundle makes three subfolders there: files (code), state and artifacts.
+targets:
+  prod:
+    default: true
+    workspace:
+      root_path: /Workspace/Shared/gatehouse

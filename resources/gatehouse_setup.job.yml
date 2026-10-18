@@ -1,0 +1,55 @@
+resources:
+  jobs:
+    gatehouse_setup:
+      name: gatehouse_setup
+      description: Downloads the models, builds the guardrail model and serves it.
+      performance_target: STANDARD
+      usage_policy_id: ${var.usage_policy_id}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: volume
+          default: ${var.volume}
+        - name: gemma_revision
+          default: ${var.gemma_revision}
+        - name: lionguard_revision
+          default: ${var.lionguard_revision}
+        - name: secret_scope
+          default: ${var.secret_scope}
+        - name: secret_key
+          default: ${var.secret_key}
+        - name: experiment
+          default: ${resources.experiments.gatehouse_guard.name}
+        - name: model_name
+          default: ${var.model_name}
+        - name: endpoint_name
+          default: ${var.endpoint_name}
+        - name: workload_size
+          default: ${var.workload_size}
+        - name: scale_to_zero
+          default: ${var.scale_to_zero}
+        - name: usage_policy_id
+          default: ${var.usage_policy_id}
+      environments:
+        - environment_key: gatehouse
+          spec:
+            base_environment: ${var.base_environment}
+      tasks:
+        - task_key: stage_model_files
+          environment_key: gatehouse
+          notebook_task:
+            notebook_path: ../src/notebooks/01_stage_model_files.py
+        - task_key: build_guard_model
+          depends_on:
+            - task_key: stage_model_files
+          environment_key: gatehouse
+          notebook_task:
+            notebook_path: ../src/notebooks/02_build_guard_model.py
+        - task_key: serve_guard_model
+          depends_on:
+            - task_key: build_guard_model
+          environment_key: gatehouse
+          notebook_task:
+            notebook_path: ../src/notebooks/03_serve_guard_model.py

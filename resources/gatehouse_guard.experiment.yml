@@ -1,0 +1,6 @@
+resources:
+  experiments:
+    # Runs of the guard model (EmbeddingGemma plus LionGuard 2 Lite).
+    # One run for each build, with the smoke test scores.
+    gatehouse_guard:
+      name: ${workspace.root_path}/gatehouse_guard

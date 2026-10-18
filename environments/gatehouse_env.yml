@@ -1,0 +1,13 @@
+# Serverless environment for all Gatehouse tasks.
+# Library versions for the guard model are the versions in the
+# LionGuard 2 Lite requirements.txt (GovTech Singapore).
+# Environment version 6 uses Python 3.12. PyTorch 2.3.1 needs Python 3.12 or older.
+environment_version: '6'
+dependencies:
+  - numpy==2.3.1
+  - torch==2.3.1
+  - transformers==4.50.3
+  - sentence-transformers==5.1.2
+  - huggingface_hub
+  - mlflow[databricks]>=3.1,<4
+  - databricks-sdk>=0.60
