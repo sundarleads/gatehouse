@@ -1,17 +1,21 @@
-# Security check
+# Gatehouse security
 
-## 1. Code scan results (18 October 2026)
+Writing standard: ASD-STE100, British spelling. What Gatehouse does: [guide.md](guide.md).
 
-Run the checks again before each commit:
+## 1. Code checks
+
+Run the checks before each commit:
 
 ```bash
 bash scripts/check_code.sh
 ```
 
-| Tool | Scope | Result |
+The script needs uv. It runs these tools with `uvx`:
+
+| Tool | Scope | Pass rule |
 |---|---|---|
-| Bandit 1.9.4 | `src/`, `scripts/` (316 lines) | No open issues. 1 finding is marked `# nosec` with a reason (see below). |
-| Ruff | `src/`, `scripts/` | All checks passed. |
+| Bandit | `src/`, `scripts/` | No open issue. One finding has `# nosec` with a reason (see below). |
+| Ruff | `src/`, `scripts/` | All checks pass. Rules E, F, W, I and B, with a line length of 120. |
 
 ### The one Bandit finding
 
@@ -20,8 +24,8 @@ bash scripts/check_code.sh
 | Rule | B615: Hugging Face download without revision pinning in `from_pretrained()` |
 | Severity | Medium |
 | File | `src/gatehouse/guard_model.py` |
-| Decision | False positive. Marked `# nosec B615`. |
-| Why | The path is a local folder inside the MLflow model, not a Hugging Face repo name. Task 1 downloaded the files at a pinned commit hash. `local_files_only=True` stops any download at run time. |
+| Decision | False positive. The line has `# nosec B615`. |
+| Why | The path is a local folder inside the MLflow model, not a Hugging Face repo name. Task 1 downloads the files at a pinned commit hash. `local_files_only=True` stops any download at run time. |
 
 ### Ruff rules that are off
 
@@ -35,10 +39,10 @@ bash scripts/check_code.sh
 | Topic | Decision |
 |---|---|
 | User text | The guard runs in the workspace. No user text goes to Hugging Face, GovTech or Google. |
-| Hugging Face token | Typed into a hidden prompt (`scripts/create_hf_secret.py`). It is kept only in the Databricks secret scope. It is never printed, logged or saved to a file. |
-| Model versions | Both models are pinned to a full 40-character commit hash. Branch names are refused. |
+| Hugging Face token | You type it into a hidden prompt (`scripts/create_hf_secret.py`). Only the Databricks secret scope keeps it. The script does not print, log or save it to a file. |
+| Model versions | Both models are pinned to a full 40-character commit hash. Task 1 refuses a branch name. |
 | Remote code | LionGuard needs `trust_remote_code=True`. The code comes from the same pinned commit, so it cannot change without a new commit hash. Review the code before you change the hash. |
-| Libraries | Pinned to the versions in the LionGuard 2 Lite `requirements.txt`. |
+| Libraries | The model libraries are pinned to the versions in the LionGuard 2 Lite `requirements.txt`. |
 | Model files in Git | `.gitignore` excludes `*.safetensors` and `*.bin`. The files stay in the Unity Catalog volume. |
 | Test data | Synthetic text only. "Agency A" is a fictional agency. |
 | Licences | The job writes the Gemma NOTICE file next to the Gemma files. The MLflow model keeps all the files of both model folders, with the NOTICE file. |

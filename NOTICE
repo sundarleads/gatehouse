@@ -1,0 +1,27 @@
+Gatehouse
+Copyright (c) 2026 Yougasundar Panneer Selvam. All rights reserved.
+
+This file lists the third-party parts of Gatehouse. Each part has its own
+owner and its own licence. The LICENSE file does not apply to these parts.
+
+Included in this repository
+---------------------------
+None.
+
+Used, but not included
+----------------------
+These parts are installed or downloaded when you build, deploy or run
+the software:
+- LionGuard 2 Lite (govtech/lionguard-2-lite), the safety model from
+  GovTech Singapore, on Hugging Face.
+- EmbeddingGemma (google/embeddinggemma-300m) from Google, on Hugging Face.
+  It is under the Gemma Terms of Use.
+  The setup job downloads the files of both models. Each model has its own
+  licence or terms. Read the model card before you use it.
+- The Python packages in environments/gatehouse_env.yml.
+
+Trademarks
+----------
+Databricks and Unity Catalog are trademarks of Databricks, Inc. Other
+names can be trademarks of their owners. This software is not a product of
+Databricks, Inc., and Databricks, Inc. does not endorse it.

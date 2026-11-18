@@ -1,0 +1,5 @@
+# Ruff settings for Gatehouse.
+line-length = 120
+target-version = "py312"
+# dbutils, spark and display are globals in Databricks notebooks.
+builtins = ["dbutils", "spark", "display"]

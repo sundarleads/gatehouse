@@ -1,15 +1,17 @@
-# Deploy and run Gatehouse
+# Set up and deploy Gatehouse
 
-## 1. Prerequisites
+Writing standard: ASD-STE100, British spelling. What Gatehouse does: [guide.md](guide.md). Full design: [spec/gatehouse-v1.md](../spec/gatehouse-v1.md).
+
+## 1. What you need
 
 | Item | Why |
 |---|---|
-| A Databricks workspace with Unity Catalog, serverless jobs and Model Serving | The job and the endpoint run there. Free Edition is sufficient for a demo. |
-| Permission to create a catalog (or use an existing catalog) | Task 1 creates the catalog, the schema and the volume. |
+| A Databricks workspace with Unity Catalog, serverless jobs and Model Serving | The job and the endpoint run there. Free Edition is enough for a demo. |
+| Permission to create a catalog, or an existing catalog | Task 1 creates the catalog, the schema and the volume. |
 | A serverless usage policy | The job and the endpoint use it, so all Gatehouse cost has the same tags. |
 | The Databricks CLI with a profile for the workspace | You deploy and run the bundle with it. |
-| Python 3.11 or later on your machine, with `databricks-sdk` | For the secret script. |
-| A Hugging Face account | To download EmbeddingGemma. The Gemma model is gated. |
+| Python 3.11 or later on your machine, with `databricks-sdk` | The secret script needs it. |
+| A Hugging Face account | Task 1 downloads EmbeddingGemma with it. The Gemma model is gated. |
 
 The job runs as the user who deploys the bundle.
 
@@ -27,7 +29,7 @@ The job runs as the user who deploys the bundle.
 
    | Variable | Set it to |
    |---|---|
-   | `usage_policy_id` | The ID of your serverless usage policy. The default ID is for the Kyndryl test workspace only. |
+   | `usage_policy_id` | The ID of your serverless usage policy. The default ID is for one test workspace only. |
    | `base_environment` | The ID of a workspace base environment made from `environments/gatehouse_env.yml`, or the workspace path of that file: `/Workspace/Shared/gatehouse/files/environments/gatehouse_env.yml`. The path needs no admin. |
    | `catalog` | Optional. Change it if you cannot create the catalog `gatehouse`. |
 
@@ -41,9 +43,9 @@ databricks bundle run gatehouse_setup -p <profile-name>
 
 Notes:
 
-- `validate` shows a warning that `/Workspace/Shared` is open to all users. This is by design: Gatehouse is a shared guard. To limit it, set a different `root_path` in `databricks.yml`.
-- Our first full run took 25 minutes: stage 4 minutes, build 2 minutes, serve 19 minutes. Most of the serve time is the first endpoint build, which installs PyTorch.
-- The job uses the standard serverless mode, so each task can wait 4 to 6 minutes for compute.
+- `validate` shows a warning that `/Workspace/Shared` is open to all users. This is by design, because Gatehouse is a shared guard. To limit access, set a different `root_path` in `databricks.yml`.
+- The first full run takes about 25 minutes on Free Edition: stage 4 minutes, build 2 minutes, serve 19 minutes. Most of the serve time is the first endpoint build, which installs PyTorch.
+- The job uses the standard serverless mode. Each task can wait 4 to 6 minutes for compute.
 - If you run the job again with the same model versions, task 1 stops at once.
 
 ## 4. Check the result
@@ -56,7 +58,7 @@ Notes:
 
 ## 5. Call the guard
 
-The request has one field, `text`. The response has one score for each category. See [how-it-works.md](how-it-works.md) for the columns.
+The request has one field, `text`. The response has one score for each category. See [guide.md](guide.md) for the columns.
 
 **SQL**
 
@@ -105,13 +107,13 @@ To go back to an older model version, point the endpoint to that version in the 
 
 | Error | Cause | Fix |
 |---|---|---|
-| `GatedRepoError` or `403` in task 1 | The Gemma licence is not accepted for the token's account. | Accept the licence on the Hugging Face model page. Run the job again. |
+| `GatedRepoError` or `403` in task 1 | The account of the token did not accept the Gemma licence. | Accept the licence on the Hugging Face model page. Run the job again. |
 | `Secret 'huggingface/hf_token' not found` | The secret is not in the workspace. | Run `scripts/create_hf_secret.py`. |
 | `... must be a full 40-character commit hash` | A revision is a branch name or a short hash. | Use the full commit hash from Hugging Face. |
 | `Model files ... are not complete` in task 2 | Task 1 did not finish. | Run the full job. |
 | `No model_uri from task build_guard_model` in task 3 | Task 3 ran alone. | Run the full job. |
 | The base environment is not found | The workspace base environment does not exist. | Set `base_environment` to the workspace path of `gatehouse_env.yml`. |
-| The first call is slow | The endpoint scaled to zero. | Wait some minutes, or set `scale_to_zero` to `"false"`. |
+| The first call is slow | The endpoint scaled to zero. | Wait some minutes. Or set `scale_to_zero` to `"false"`. |
 
 ## 8. Remove Gatehouse
 
